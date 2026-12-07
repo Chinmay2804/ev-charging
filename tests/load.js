@@ -1,0 +1,4 @@
+import http from 'k6/http';import {check,sleep} from 'k6';
+export const options={scenarios:{telemetry_burst:{executor:'constant-arrival-rate',rate:250,timeUnit:'1s',duration:'60s',preAllocatedVUs:50,maxVUs:300}},thresholds:{http_req_failed:['rate<0.01'],http_req_duration:['p(95)<500']}};
+const base=__ENV.BASE_URL||'http://localhost:8080';const token=__ENV.TOKEN;const station=__ENV.STATION_ID;const session=__ENV.SESSION_ID;const tenant=__ENV.TENANT_ID;
+export default function(){const payload=JSON.stringify({eventId:`load-${__VU}-${__ITER}`,sessionId:session,occurredAt:new Date().toISOString(),meterWh:100000+__ITER});const r=http.post(`${base}/api/v1/stations/${station}/telemetry`,payload,{headers:{'content-type':'application/json',authorization:`Bearer ${token}`}});check(r,{'accepted':x=>x.status===202});sleep(0.01);}
